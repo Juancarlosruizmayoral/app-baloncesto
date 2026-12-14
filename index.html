@@ -133,7 +133,7 @@ const C={cal:'#8a9bb0',cad:'#2bb3a3',iso:'#5b8def',fza:'#ff6a1f',hom:'#b884f5',a
 const B={cal:'Calentamiento',cad:'Cadera',iso:'Isométricos',fza:'Fuerza',hom:'Hombro',acc:'Accesorios',core:'Core'};
 // u: 'r' reps, 's' segundos. lado: true = cada lado. paso: incremento de kg
 const EX=[
- {id:'warm',b:'cal',n:'Dynamic Flexibility Warm-Up',meta:'1 ronda · 10 reps por ejercicio (Hip Hike 30)',nota:'Sin ATG Split Squat, sin Cossack y sin balanceo de pierna adelante-atrás: nada que estire el flexor.',sets:[{u:'x',v:1,txt:'Ronda completa'}],rest:0},
+ {id:'warm',b:'cal',n:'Dynamic Flexibility Warm-Up',meta:'1 ronda · 10 reps por ejercicio (Hip Hike 30)',nota:'Hoy sin ATG Split Squat, sin Cossack y sin balanceo de pierna adelante-atrás: nada que estire el flexor de cadera.',sets:[{u:'x',v:30,txt:'Quadruped Hip Hike'},{u:'x',v:10,txt:'Ankle Dorsiflexion RAIL & PAIL'},{u:'x',v:10,txt:'Dynamic Pigeon Stretch',cond:'si no tira de la cadera'},{u:'x',v:10,txt:'DB Staggered Good Morning (10–20 % del peso)'},{u:'x',v:10,txt:'Lateral Leg Swing'},{u:'x',v:10,txt:'Arm Swing adelante'},{u:'x',v:10,txt:'Arm Swing atrás'}],rest:0},
  {id:'cad',b:'cad',n:'Isométrico de flexor de cadera tumbado',meta:'5 × 30 s (cada lado) · descanso 30 s',nota:'Boca arriba, cadera y rodilla a 90°, empuja el muslo contra la mano. De suave a firme, sin pasar de 2/10.',lado:1,sets:Array(5).fill({u:'s',v:30}),rest:30,dolor:'Dolor cadera derecha (0–10)'},
  {id:'legext',b:'iso',n:'Unilateral Leg Extension Iso Hold',meta:'3 × 45 s (cada lado) · 90° de rodilla · descanso 60 s',cond:'Solo si la cadera no duele.',lado:1,sets:Array(3).fill({u:'s',v:45}),rest:60},
  {id:'calf',b:'iso',n:'SL Calf Raise Iso Push',meta:'6 × 10 s (cada lado) · empuje máximo · descanso 30 s',nota:'Rodilla estirada.',lado:1,sets:Array(6).fill({u:'s',v:10}),rest:30},
@@ -157,7 +157,7 @@ const ROWS={};EX.forEach(e=>ROWS[e.id]=rows(e));
 const fresh=()=>({v:1,updatedAt:0,ex:Object.fromEntries(EX.map(e=>[e.id,{rows:ROWS[e.id].map(r=>({kg:r.kg??'',val:r.u==='r'?r.v:r.v,ok:0,at:0})),skip:'',dolor:'',rir:''}])),est:{sueno:6,siesta:'',cadera:'',hombro:''},rpe:'',caderaFin:'',notas:'',timer:null,testViernes:0});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 if(!S.ex||S.v!==1)S=fresh();
-EX.forEach(e=>{if(!S.ex[e.id])S.ex[e.id]=fresh().ex[e.id]});
+EX.forEach(e=>{const x=S.ex[e.id];if(!x||!x.rows||x.rows.length!==ROWS[e.id].length)S.ex[e.id]=fresh().ex[e.id]});
 let db=null,dbReady=false,dbTimer=null,lastSent='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -187,7 +187,7 @@ function renderList(){
   const x=S.ex[e.id],done=x.skip||x.rows.every(r=>r.ok);
   const sets=ROWS[e.id].map((r,j)=>{const st=x.rows[j];
    const unit=('kg' in r?'kg · ':'')+(r.u==='s'?'seg':'reps');const lab=`<div class="lb"><b>${r.txt?esc(r.txt):'S'+(r.i+1)}${r.side?' '+r.side:''}</b>${r.u==='x'?'':unit}</div>`;
-   if(r.u==='x')return `<div class="set ${st.ok?'ok':''}">${lab}<div class="plain">${esc(e.meta)}</div><button class="go" data-ok="${e.id}|${j}">${st.ok?'✓':'Hecho'}</button></div>`;
+   if(r.u==='x')return `<div class="set ${st.ok?'ok':''}"><div class="lb"><b>×${r.v}</b>${r.side||''}</div><div class="plain">${esc(r.txt)}${r.cond?`<br><small class="note">${esc(r.cond)}</small>`:''}</div><button class="go" data-ok="${e.id}|${j}">${st.ok?'✓':'Hecho'}</button></div>`;
    const kg=('kg' in r)?`<div class="st"><button data-kg="${e.id}|${j}|-1" aria-label="Menos peso">−</button><input inputmode="decimal" data-kgi="${e.id}|${j}" value="${fmtKg(st.kg)}" placeholder="kg" aria-label="Kilos"><button data-kg="${e.id}|${j}|1" aria-label="Más peso">+</button></div>`:'<div></div>';
    const val=r.u==='s'?`<div class="st"><button data-val="${e.id}|${j}|-5" aria-label="Menos segundos">−</button><input inputmode="numeric" data-vali="${e.id}|${j}" value="${st.val}" aria-label="Segundos"><button data-val="${e.id}|${j}|5" aria-label="Más segundos">+</button></div>`
      :`<div class="st"><button data-val="${e.id}|${j}|-1" aria-label="Menos reps">−</button><input inputmode="numeric" data-vali="${e.id}|${j}" value="${st.val}" aria-label="Repeticiones"><button data-val="${e.id}|${j}|1" aria-label="Más reps">+</button></div>`;
