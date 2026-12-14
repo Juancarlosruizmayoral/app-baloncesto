@@ -94,8 +94,8 @@ pre#sum{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px soli
 </style>
 <section class="fin" id="fin">
   <h2>Al terminar</h2>
-  <div class="f"><span>Esfuerzo de la sesión (1–10)</span><div class="chips" data-k="rpe"></div></div>
-  <div class="f"><span>Cadera derecha al acabar (0–10)</span><div class="chips" data-k="caderaFin"></div></div>
+  <div class="f"><span>Esfuerzo de la sesión (1 = muy fácil · 10 = máximo)</span><div class="chips" data-k="rpe"></div></div>
+  <div class="f"><span>Dolor de cadera derecha al acabar (0 = nada · 10 = máximo)</span><div class="chips" data-k="caderaFin"></div></div>
   <label class="note" for="notas">Notas (qué ha ido mal, qué cambiarías de la página)</label>
   <textarea id="notas"></textarea>
   <button class="big" id="copy">Copiar resumen para Claude</button>
@@ -134,14 +134,14 @@ const B={cal:'Calentamiento',cad:'Cadera',iso:'Isométricos',fza:'Fuerza',hom:'H
 // u: 'r' reps, 's' segundos. lado: true = cada lado. paso: incremento de kg
 const EX=[
  {id:'warm',b:'cal',n:'Dynamic Flexibility Warm-Up',meta:'1 ronda · 10 reps por ejercicio (Hip Hike 30)',nota:'Hoy sin ATG Split Squat, sin Cossack y sin balanceo de pierna adelante-atrás: nada que estire el flexor de cadera.',sets:[{u:'x',v:30,txt:'Quadruped Hip Hike'},{u:'x',v:10,txt:'Ankle Dorsiflexion RAIL & PAIL'},{u:'x',v:10,txt:'Dynamic Pigeon Stretch',cond:'si no tira de la cadera'},{u:'x',v:10,txt:'DB Staggered Good Morning (10–20 % del peso)'},{u:'x',v:10,txt:'Lateral Leg Swing'},{u:'x',v:10,txt:'Arm Swing adelante'},{u:'x',v:10,txt:'Arm Swing atrás'}],rest:0},
- {id:'cad',b:'cad',n:'Isométrico de flexor de cadera tumbado',meta:'5 × 30 s (cada lado) · descanso 30 s',nota:'Boca arriba, cadera y rodilla a 90°, empuja el muslo contra la mano. De suave a firme, sin pasar de 2/10.',lado:1,sets:Array(5).fill({u:'s',v:30}),rest:30,dolor:'Dolor cadera derecha (0–10)'},
+ {id:'cad',b:'cad',n:'Isométrico de flexor de cadera tumbado',meta:'5 × 30 s (cada lado) · descanso 30 s',nota:'Boca arriba, cadera y rodilla a 90°, empuja el muslo contra la mano. De suave a firme, sin pasar de 2/10.',lado:1,sets:Array(5).fill({u:'s',v:30}),rest:30,dolor:'Dolor de cadera derecha (0 = nada · 10 = máximo)'},
  {id:'legext',b:'iso',n:'Unilateral Leg Extension Iso Hold',meta:'3 × 45 s (cada lado) · 90° de rodilla · descanso 60 s',cond:'Solo si la cadera no duele.',lado:1,sets:Array(3).fill({u:'s',v:45}),rest:60},
  {id:'calf',b:'iso',n:'SL Calf Raise Iso Push',meta:'6 × 10 s (cada lado) · empuje máximo · descanso 30 s',nota:'Rodilla estirada.',lado:1,sets:Array(6).fill({u:'s',v:10}),rest:30},
  {id:'pron',b:'iso',n:'Curl antebrazo en pronación',meta:'3 × 20 (cada lado)',lado:1,paso:1,sets:Array(3).fill({u:'r',v:20,kg:''}),rest:30},
  {id:'sup',b:'iso',n:'Curl antebrazo en supinación',meta:'3 × 20',paso:1,sets:Array(3).fill({u:'r',v:20,kg:''}),rest:30},
  {id:'aprox',b:'fza',n:'Banca: aproximación',meta:'Descanso 1–2 min; 3–4 min antes del test',nota:'Igual de limpias que en el test. Si 60×2 y 65×1 pesan más de lo normal, el test pasa al viernes.',paso:2.5,sets:[{u:'r',v:10,kg:20,txt:'Barra'},{u:'r',v:5,kg:40},{u:'r',v:3,kg:50},{u:'r',v:2,kg:60},{u:'r',v:1,kg:65,rest:210}],rest:90,aprox:1},
  {id:'test',b:'fza',n:'Test de press de banca',meta:'1 serie · máximas reps limpias · tocar pecho, sin rebote',nota:'Para antes de que se rompa la técnica. Con ayuda o barras de seguridad. Si el hombro pasa de 3/10, para.',paso:2.5,sets:[{u:'r',v:0,kg:70,txt:'Test'}],rest:180,test:1},
- {id:'cuban',b:'hom',n:'DB Cuban Press',meta:'3 × 15 · controlado · descanso 60 s',nota:'Mismo peso de antes. Si notas un pinchazo o pasa de 3/10, paras.',paso:1,sets:Array(3).fill({u:'r',v:15,kg:''}),rest:60,dolor:'Dolor hombro derecho (0–10)'},
+ {id:'cuban',b:'hom',n:'DB Cuban Press',meta:'3 × 15 · controlado · descanso 60 s',nota:'Mismo peso de antes. Si notas un pinchazo o pasa de 3/10, paras.',paso:1,sets:Array(3).fill({u:'r',v:15,kg:''}),rest:60,dolor:'Dolor de hombro derecho (0 = nada · 10 = máximo)'},
  {id:'er',b:'iso',n:'Shoulder External Rotation Iso Hold',meta:'5 × 45 s',sets:Array(5).fill({u:'s',v:45}),rest:15},
  {id:'ir',b:'iso',n:'Shoulder Internal Rotation Iso Hold',meta:'5 × 45 s',sets:Array(5).fill({u:'s',v:45}),rest:15},
  {id:'row',b:'acc',n:'SA Cable Row',meta:'3 × 15 (cada lado) · RPE 9 · descanso 60 s',nota:'Que arda la espalda.',lado:1,paso:2.5,sets:Array(3).fill({u:'r',v:15,kg:''}),rest:60},
@@ -171,8 +171,8 @@ function renderEstado(){
  $('estado').innerHTML=`<h2>Cómo llegas</h2>
  <div class="f"><span>Horas de sueño</span><div class="chips">${chips('est.sueno',9,5,S.est.sueno)}</div></div>
  <div class="f"><span>Siesta hoy</span><div class="chips"><button data-chip="est.siesta" data-v="no" class="${S.est.siesta==='no'?'on':''}">No</button><button data-chip="est.siesta" data-v="20-30" class="${S.est.siesta==='20-30'?'on':''}">20–30′</button><button data-chip="est.siesta" data-v="90" class="${String(S.est.siesta)==='90'?'on':''}">90′</button></div></div>
- <div class="f"><span>Cadera derecha ahora (0–10)</span><div class="chips">${chips('est.cadera',10,0,S.est.cadera)}</div></div>
- <div class="f"><span>Hombro derecho ahora (0–10)</span><div class="chips">${chips('est.hombro',10,0,S.est.hombro)}</div></div>
+ <div class="f"><span>Dolor de cadera derecha ahora (0 = nada · 10 = máximo)</span><div class="chips">${chips('est.cadera',10,0,S.est.cadera)}</div></div>
+ <div class="f"><span>Dolor de hombro derecho ahora (0 = nada · 10 = máximo)</span><div class="chips">${chips('est.hombro',10,0,S.est.hombro)}</div></div>
  <p class="note">La prensa no está hoy: flexión profunda de cadera. Regla de la semana: en la pierna, nada que pase de 2/10.</p>`}
 function setPath(p,v){const [a,b]=p.split('.');if(b)S[a][b]=v;else S[a]=v}
 function getPath(p){const [a,b]=p.split('.');return b?S[a][b]:S[a]}
